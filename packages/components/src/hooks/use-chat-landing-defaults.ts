@@ -18,6 +18,7 @@ type LocalProjectSelection = { machineId: MachineId; localProjectId: LocalProjec
 type UseChatLandingDefaultsArgs = {
   workspaceId: string | null;
   shouldRestoreContextType: boolean;
+  suspendPersistence?: boolean;
   contextType: 'local' | 'github' | 'chat';
   setContextType: (contextType: 'local' | 'github' | 'chat') => void;
   executorConfigs: AgentConfigMeta[];
@@ -68,6 +69,7 @@ function pickPreferredMachineId(
 export function useChatLandingDefaults({
   workspaceId,
   shouldRestoreContextType,
+  suspendPersistence = false,
   contextType,
   setContextType,
   executorConfigs,
@@ -251,7 +253,7 @@ export function useChatLandingDefaults({
 
   // Persist context + target selection defaults for all chat contexts.
   useLayoutEffect(() => {
-    if (!workspaceId || !canPersist || !initializedRef.current) return;
+    if (suspendPersistence || !workspaceId || !canPersist || !initializedRef.current) return;
     // Never downgrade a remembered agent/machine to null. The selection can be
     // transiently empty even after initialization finalizes — e.g. agent configs
     // live in per-machine flock docs that load *after* `docMetaCacheReady` flips
@@ -284,6 +286,7 @@ export function useChatLandingDefaults({
   }, [
     workspaceId,
     canPersist,
+    suspendPersistence,
     contextType,
     selectedAgent,
     selectedRepo,
